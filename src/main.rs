@@ -5,7 +5,8 @@ fn read_str() -> String
 {
     let mut inner = String::new();
     std::io::stdin().read_line(&mut inner).expect("A String");
-    inner.trim().split_at(4).0.to_string()
+    inner.replace_range((4.min(inner.len())).., "");
+    return inner;
 }
 
 
@@ -15,15 +16,15 @@ fn compare_answer(mut answer: String, mut input: String) -> (u8, u8)
 
     let mut remove_indices: Vec<usize> = vec![];
     
-    for (index, (left, right)) in answer.chars().zip(input.chars()).enumerate()
+    for (index, (left, right)) in
+    answer.chars().zip(input.chars()).enumerate()
     {
         if left == right
         {
-            remove_indices.push(index);
+            remove_indices.insert(0, index);
         }
     }
 
-    remove_indices.reverse();
     for i in remove_indices
     {
         answer.remove(i);
@@ -31,11 +32,38 @@ fn compare_answer(mut answer: String, mut input: String) -> (u8, u8)
         red += 1;
     }
 
-    for c in input.chars()
+    assert!(answer.len() == input.len());
+    let count = answer.len();
+
+    let mut left_flag: Vec<bool> = vec![];
+    let mut right_flag: Vec<bool> = vec![];
+    
+    for _ in 0..count
     {
-        if answer.contains(c)
+        left_flag.push(false);
+        right_flag.push(false);
+    }
+
+    for left_index in 0..count
+    {
+        if left_flag[left_index] != false
         {
-            white += 1;
+            continue;
+        }
+
+        for right_index  in 0..count
+        {
+            if right_flag[right_index] != false
+            {
+                continue;
+            }
+
+            if answer[left_index..=left_index] == input[right_index..=right_index]
+            {
+                left_flag[left_index] = true;
+                right_flag[right_index] = true;
+                white += 1;
+            }
         }
     }
     
@@ -45,17 +73,17 @@ fn compare_answer(mut answer: String, mut input: String) -> (u8, u8)
 fn main() {
     
     let answer = format!("{}{}{}{}",
-    rand:: thread_rng().gen_range(1..=8),
+    rand::thread_rng().gen_range(1..=8),
     rand::thread_rng().gen_range(1..=8),
     rand::thread_rng().gen_range(1..=8),
     rand::thread_rng().gen_range(1..=8));
-    
-    for row_count in 0..14
+
+    for row_count in 1..14
     {
-        let (red, white) = compare_answer(answer.clone(), read_str());
-        
+        let input = read_str();
+        let (red, white) = compare_answer(answer.clone(), input);
         println!("{red}|{white}");
-        
+
         if red == 4
         {
             println!("\nyou won!\nScore: {row_count}");

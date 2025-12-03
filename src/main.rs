@@ -9,7 +9,6 @@ fn read_str() -> String
     return inner;
 }
 
-
 fn compare_answer(mut answer: String, mut input: String) -> (u8, u8)
 {
     let (mut red, mut white) = (0, 0);
@@ -25,10 +24,15 @@ fn compare_answer(mut answer: String, mut input: String) -> (u8, u8)
         }
     }
 
-    for i in remove_indices
+    loop
     {
-        answer.remove(i);
-        input.remove(i);
+        let index = remove_indices.pop();
+        if index.is_some()
+        {
+            break;
+        }
+        answer.remove(index);
+        input.remove(index);
         red += 1;
     }
 
@@ -73,10 +77,10 @@ fn compare_answer(mut answer: String, mut input: String) -> (u8, u8)
 fn main() {
     
     let answer = format!("{}{}{}{}",
-    rand::thread_rng().gen_range(1..=8),
-    rand::thread_rng().gen_range(1..=8),
-    rand::thread_rng().gen_range(1..=8),
-    rand::thread_rng().gen_range(1..=8));
+        rand::thread_rng().gen_range(1..=8),
+        rand::thread_rng().gen_range(1..=8),
+        rand::thread_rng().gen_range(1..=8),
+        rand::thread_rng().gen_range(1..=8));
 
     for row_count in 1..14
     {
